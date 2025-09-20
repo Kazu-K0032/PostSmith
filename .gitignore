@@ -1,0 +1,134 @@
+# dependencies
+/node_modules
+/frontend/node_modules
+
+# next.js
+/.next/
+/frontend/.next/
+/out/
+/frontend/out/
+/frontend/package-lock.json
+
+# production
+/build
+/frontend/build
+
+# env files (can opt-in for committing if needed)
+.env
+.env.local
+.env.development
+.env.test
+.env.staging
+.env.production
+.env.production.local
+
+# サンプルファイルは除外しない（テンプレートとして使用）
+# .env.sample
+
+# tmp
+tmp.*
+
+# 認証ファイル
+state.json
+service-account-key.json
+firebase-admin-key.json
+cloud-sql-service-key.json
+*.json
+!package.json
+!tsconfig.json
+!next.config.js
+!tailwind.config.js
+!postcss.config.js
+
+# vercel
+.vercel
+/frontend/.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+/frontend/*.tsbuildinfo
+/frontend/next-env.d.ts
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pyw
+*.pyz
+*.pywz
+*.pyz
+/backend/__pycache__/
+/backend/*.pyc
+/backend/*.pyo
+/backend/*.pyd
+/backend/*.pyw
+/backend/*.pyz
+/backend/*.pywz
+
+# Python virtual environments
+/backend/venv/
+/backend/.venv/
+/backend/env/
+/backend/.env/
+/backend/ENV/
+/backend/.ENV/
+
+# Python packages
+/backend/dist/
+/backend/build/
+/backend/*.egg-info/
+/backend/.eggs/
+/backend/.pytest_cache/
+/backend/.coverage
+/backend/htmlcov/
+/backend/.tox/
+/backend/.mypy_cache/
+/backend/.dmypy.json
+/backend/dmypy.json
+
+# IDE
+/backend/.vscode/
+/backend/.idea/
+/backend/*.swp
+/backend/*.swo
+/backend/*~
+
+# OS
+/backend/.DS_Store
+/backend/Thumbs.db
+
+# output
+/output/
+
+# state.json
+/backend/lib/state.json
+
+# GCP credentials (do not commit)
+application_default_credentials.json
+service-account-key.json
+firebase-admin-key.json
+
+# Terraform
+/infra/.terraform/
+/infra/.terraform.lock.hcl
+/infra/terraform.tfstate
+/infra/terraform.tfstate.backup
+/infra/terraform.tfstate.*
+/infra/*.tfvars
+/infra/.terraform.tfstate.lock.info
+/infra/crash.log
+/infra/crash.*.log
+
+# Cloud SQL Proxy
+/infra/cloud_sql_proxy
+/infra/temp-*.json
+/infra/temp-cloudsql-credentials.json
+/infra/temp-credentials.json
+
+# Cloud SQL Proxy logs
+/infra/cloud_sql_proxy.log
+/infra/cloud_sql_proxy.*.log
+
+*.log

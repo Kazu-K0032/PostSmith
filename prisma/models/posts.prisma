@@ -1,0 +1,188 @@
+model Post {
+  id           String         @id @default(cuid())
+  userId       String         @map("user_id")
+  title        String?
+  content      String
+  status       String         @default("draft")
+  scheduledAt  DateTime?      @map("scheduled_at")
+  timezone     String?
+  postId       String?        @map("post_id")
+  postedAt     DateTime?      @map("posted_at")
+  errorMessage String?        @map("error_message")
+  retryCount   Int            @default(0) @map("retry_count")
+  createdAt    DateTime       @default(now()) @map("created_at")
+  updatedAt    DateTime       @updatedAt @map("updated_at")
+  media        PostMedia[]
+  patterns     PostPattern[]
+  previews     PostPreview[]
+  schedules    PostSchedule[]
+  tags         PostTag[]
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("posts")
+}
+
+model PostMedia {
+  id           String   @id @default(cuid())
+  postId       String   @map("post_id")
+  fileName     String   @map("file_name")
+  filePath     String   @map("file_path")
+  fileUrl      String?  @map("file_url")
+  thumbnailUrl String?  @map("thumbnail_url")
+  mediaType    String   @map("media_type")
+  fileSize     BigInt   @map("file_size")
+  mimeType     String?  @map("mime_type")
+  orderIndex   Int      @default(0) @map("order_index")
+  isPreview    Boolean  @default(false) @map("is_preview")
+  createdAt    DateTime @default(now()) @map("created_at")
+  post         Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@map("post_media")
+}
+
+model PostTag {
+  id         String   @id @default(cuid())
+  postId     String   @map("post_id")
+  tagName    String   @map("tag_name")
+  orderIndex Int      @default(0) @map("order_index")
+  createdAt  DateTime @default(now()) @map("created_at")
+  post       Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@map("post_tags")
+}
+
+model PostPattern {
+  id            String            @id @default(cuid())
+  postId        String            @map("post_id")
+  patternType   String            @map("pattern_type")
+  patternName   String            @map("pattern_name")
+  patternConfig Json              @map("pattern_config")
+  isActive      Boolean           @default(true) @map("is_active")
+  createdAt     DateTime          @default(now()) @map("created_at")
+  updatedAt     DateTime          @updatedAt @map("updated_at")
+  words         PostPatternWord[]
+  post          Post              @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@map("post_patterns")
+}
+
+model PostPatternWord {
+  id         String      @id @default(cuid())
+  patternId  String      @map("pattern_id")
+  word       String
+  orderIndex Int         @default(0) @map("order_index")
+  createdAt  DateTime    @default(now()) @map("created_at")
+  pattern    PostPattern @relation(fields: [patternId], references: [id], onDelete: Cascade)
+
+  @@map("post_pattern_words")
+}
+
+model PostSchedule {
+  id             String   @id @default(cuid())
+  postId         String   @map("post_id")
+  frequency      String   @map("frequency")
+  scheduleTime   String   @map("schedule_time")
+  scheduleDay    String?  @map("schedule_day")
+  scheduleMinute Int?     @map("schedule_minute")
+  isActive       Boolean  @default(true) @map("is_active")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+  post           Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@map("post_schedules")
+}
+
+model PostPreview {
+  id             String   @id @default(cuid())
+  postId         String   @map("post_id")
+  previewContent String   @map("preview_content")
+  previewMedia   Json?    @map("preview_media")
+  previewTags    Json?    @map("preview_tags")
+  previewAt      DateTime @map("preview_at")
+  createdAt      DateTime @default(now()) @map("created_at")
+  post           Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@map("post_previews")
+}
+
+/// ユーザーがコンテキストごとに選択した認証タブを保存
+model AuthTabSelection {
+  id        String               @id @default(cuid())
+  userId    String               @map("user_id")
+  context   AuthSelectionContext
+  mode      AuthSelectionMode
+  apiTabId  String?              @map("api_tab_id")
+  createdAt DateTime             @default(now()) @map("created_at")
+  updatedAt DateTime             @updatedAt @map("updated_at")
+  apiTab    ApiTab?              @relation("ApiTabToAuthTabSelections", fields: [apiTabId], references: [id])
+  user      User                 @relation("UserToAuthTabSelections", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, context, mode])
+  @@map("auth_tab_selections")
+}
+
+/// ユーザーごとのコンテキスト別（X_POSTS / BOT_SYSTEM / BOT_AI）の定期投稿スケジュール
+model UserContextSchedule {
+  id             String               @id @default(cuid())
+  userId         String               @map("user_id")
+  context        AuthSelectionContext
+  /// 毎時/毎日/毎週 など（UIの Frequency 値をそのまま保存）
+  frequency      String               @map("frequency")
+  /// HH:mm 形式
+  scheduleTime   String               @map("schedule_time")
+  /// 毎週のときのみ使用（monday など）
+  scheduleDay    String?              @map("schedule_day")
+  /// 毎時のときのみ使用（分）。UIでは time の mm を使うため通常は null で良い
+  scheduleMinute Int?                 @map("schedule_minute")
+  isActive       Boolean              @default(true) @map("is_active")
+  createdAt      DateTime             @default(now()) @map("created_at")
+  updatedAt      DateTime             @updatedAt @map("updated_at")
+  user           User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, context])
+  @@map("user_context_schedules")
+}
+
+/// ユーザーごとのAI要件設定
+model AiPatternSetting {
+  id                  String   @id @default(cuid())
+  userId              String   @unique @map("user_id")
+  requirementsSummary String   @map("requirements_summary")
+  requirementsDetail  String   @map("requirements_detail")
+  tags                Json?    @map("tags")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("ai_pattern_settings")
+}
+
+/// ユーザーごとのシステムパターン設定
+model SystemPatternSetting {
+  id          String   @id @default(cuid())
+  userId      String   @unique @map("user_id")
+  patternType String   @map("pattern_type")
+  words       Json?    @map("words")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("system_pattern_settings")
+}
+
+/// 認証タブ選択の利用コンテキスト
+enum AuthSelectionContext {
+  /// xPosts（AIイラスト取得/投稿フロー）
+  X_POSTS
+  /// Bot画面の「システム」タブ
+  BOT_SYSTEM
+  /// Bot画面の「AI」タブ
+  BOT_AI
+}
+
+/// 認証タブ選択の対象プロバイダー
+enum AuthSelectionMode {
+  X
+  AKUMA_AI
+  OPEN_AI
+}
